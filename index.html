@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christmas Challenge 2026</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:linear-gradient(150deg,#123c55,#176b58);
+color:white;
+min-height:100vh;
+text-align:center;
+}
+header{padding:30px 12px 10px}
+h1{font-size:clamp(28px,6vw,48px);margin:12px 0;color:#ffe29a}
+.brand{letter-spacing:4px;font-weight:bold}
+.characters{font-size:55px;margin:12px}
+.subtitle{line-height:1.6}
+main{max-width:850px;margin:auto;padding:16px}
+.panel{
+background:#ffffff18;
+border:1px solid #ffffff44;
+border-radius:22px;
+padding:18px;
+margin-bottom:20px;
+}
+input,select{
+width:100%;
+max-width:450px;
+padding:14px;
+border-radius:12px;
+border:1px solid #ddd;
+font-size:16px;
+margin:6px 0;
+}
+button{
+font-size:16px;
+cursor:pointer;
+border:0;
+border-radius:14px;
+padding:14px;
+font-weight:bold;
+}
+button:disabled{cursor:default}
+.subjects{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:8px;
+margin:20px 0;
+}
+.subject{
+background:#fff7e6;
+color:#174c3e;
+flex:1;
+min-width:100px;
+}
+.subject.active{background:#ffcf56}
+.calendar{
+display:grid;
+grid-template-columns:repeat(4,1fr);
+gap:10px;
+}
+.day{
+aspect-ratio:1;
+display:flex;
+flex-direction:column;
+align-items:center;
+justify-content:center;
+color:white;
+box-shadow:0 5px 0 #0003;
+transition:transform .2s;
+}
+.day:not(:disabled):hover{transform:translateY(-4px)}
+.day:nth-child(3n+1){background:#b93245}
+.day:nth-child(3n+2){background:#26815c}
+.day:nth-child(3n){background:#b77928}
+.day.locked{opacity:.55}
+.day.done{background:#327db1}
+.number{font-size:27px}
+.emoji{font-size:30px;margin:5px}
+.progress{
+height:12px;
+background:#0003;
+border-radius:20px;
+overflow:hidden;
+margin:12px 0;
+}
+#bar{
+height:100%;
+width:0;
+background:#ffda69;
+transition:width .3s;
+}
+dialog{
+width:calc(100% - 24px);
+max-width:520px;
+border:0;
+border-radius:24px;
+padding:25px;
+background:#fff9ed;
+color:#183e35;
+}
+dialog::backdrop{background:#001b2cbb}
+#question{font-size:21px;line-height:1.5}
+.option{
+display:block;
+width:100%;
+background:#e2eee5;
+color:#164535;
+margin:8px 0;
+text-align:left;
+}
+.option.selected{background:#f4d36a}
+.primary{background:#196b4d;color:white;margin:10px 0}
+.close{float:right;background:#eee;color:#333}
+#feedback{font-weight:bold;line-height:1.5}
+.snow{
+position:fixed;
+top:-30px;
+pointer-events:none;
+z-index:10;
+animation:fall linear infinite;
+}
+@keyframes fall{
+to{transform:translateY(110vh) rotate(360deg)}
+}
+footer{padding:25px;font-size:13px;opacity:.8}
+@media(min-width:650px){
+.calendar{grid-template-columns:repeat(6,1fr)}
+}
+@media(prefers-reduced-motion:reduce){
+.snow{display:none}
+}
+</style>
+</head>
+<body>
+
+<header>
+<div class="brand">Y.o.u.r.t.u.t.o.r.</div>
+<div class="characters">🎅🏻 ⛄ 🦌</div>
+<h1>Christmas Challenge 2026</h1>
+<p class="subtitle">
+24 дні різдвяної магії!<br>
+Навчайся, відкривай подарунки та збирай зірочки!
+</p>
+</header>
+
+<main>
+
+<div class="panel">
+<label for="student">Твій навчальний псевдонім</label><br>
+<input id="student" maxlength="60"
+placeholder="Наприклад: Зірочка21">
+<p style="font-size:13px">
+Використовуй погоджений із викладачем псевдонім.
+</p>
+</div>
+
+<div class="subjects">
+<button class="subject active" data-subject="math">📐 Математика</button>
+<button class="subject" data-subject="history">📜 Історія</button>
+<button class="subject" data-subject="ukrainian">📚 Українська</button>
+</div>
+
+<div class="panel">
+<h2 id="subjectTitle"></h2>
+<p id="today"></p>
+<h3 id="score"></h3>
+<div class="progress"><div id="bar"></div></div>
+<p id="progressText"></p>
+<div id="calendar" class="calendar"></div>
+</div>
+
+<button class="primary" id="sync">📤 Надіслати результати викладачу</button>
+<p id="syncStatus" role="status"></p>
+
+</main>
+
+<dialog id="taskDialog">
+<button class="close" id="closeDialog">✕</button>
+<h2 id="taskTitle"></h2>
+<p id="question"></p>
+<div id="answers"></div>
+<button class="primary" id="check">Перевірити відповідь ⭐</button>
+<p id="feedback" role="status"></p>
+</dialog>
+
+<footer>
+🎄 Christmas Challenge 2026<br>
+© Y.o.u.r.t.u.t.o.r.
+</footer>
+
+<script>
+
+// Вставити адресу Google Apps Script між лапками.
+const API_URL = "";
+
+const tasks = {
+math:[
+["Обчисли: 48 : 6 + 7 × 9 − 15","56"],
+["Розв’яжи: 3x + 7 = 28","7"],
+["Знайди 15% від 240.","36"],
+["Обчисли: 2⁵ + 3²","41"],
+["Яке число становить 3/5 від 100?","60"],
+["Розв’яжи: |x| = 8. Скільки коренів?","2",["0","1","2","3"]],
+["Знайди площу трикутника з основою 12 і висотою 5.","30"],
+["Обчисли: √144 + √81","21"],
+["Знайди НСД чисел 24 і 36.","12"],
+["Розв’яжи: 5x − 2 = 3x + 12","7"],
+["Знайди середнє арифметичне чисел 8, 12, 16, 20.","14"],
+["Знайди наступний член: 3, 7, 11, 15, ...","19"],
+["Обчисли: log₂32","5"],
+["Яка градусна міра розгорнутого кута?","180",["90","180","270","360"]],
+["Ціну 800 грн зменшили на 25%. Нова ціна?","600"],
+["Скільки коренів має рівняння x² − 9 = 0?","2"],
+["Знайди гіпотенузу трикутника з катетами 6 і 8.","10"],
+["Обчисли: (−3)² − 2³","1"],
+["Знайди похідну функції y = x² у точці x = 3.","6"],
+["Знайди площу квадрата з периметром 36.","81"],
+["Обчисли: 0,25 × 80","20"],
+["Розв’яжи: 2ˣ = 64","6"],
+["Скількома способами можна обрати одну з 3 шапок і один із 4 шарфів?","12"],
+["Обчисли суму перших десяти натуральних чисел.","55"]
+],
+history:[
+["У якому році відбулося хрещення Русі?","988"],
+["Хто уклав Конституцію 1710 року?","Пилип Орлик",["Іван Мазепа","Пилип Орлик","Богдан Хмельницький","Петро Дорошенко"]],
+["У якому році розпочалася Національно-визвольна війна під проводом Хмельницького?","1648"],
+["У якому році укладено Люблінську унію?","1569"],
+["Хто заснував фортецю на Малій Хортиці?","Дмитро Вишневецький",["Іван Сірко","Дмитро Вишневецький","Петро Конашевич-Сагайдачний","Іван Богун"]],
+["У якому році ліквідовано Запорозьку Січ?","1775"],
+["Хто був автором «Кобзаря»?","Тарас Шевченко",["Іван Франко","Тарас Шевченко","Пантелеймон Куліш","Григорій Сковорода"]],
+["У якому році видано Валуєвський циркуляр?","1863"],
+["У якому році видано Емський указ?","1876"],
+["Яка партія стала першою українською політичною партією?","РУРП",["РУП","РУРП","УНП","УСДРП"]],
+["У якому році утворено Українську Центральну Раду?","1917"],
+["Який Універсал проголосив незалежність УНР?","IV",["I","II","III","IV"]],
+["У якому році проголошено Акт Злуки УНР і ЗУНР?","1919"],
+["Хто очолював Українську Державу 1918 року?","Павло Скоропадський",["Симон Петлюра","Михайло Грушевський","Павло Скоропадський","Євген Петрушевич"]],
+["У якому році розпочалася Друга світова війна?","1939"],
+["У якому році проголошено Акт відновлення Української Держави у Львові?","1941"],
+["У якому році Українська РСР стала державою-засновницею ООН?","1945"],
+["У якому році Кримську область передано до складу УРСР?","1954"],
+["Хто очолив Українську Гельсінську групу після її створення?","Микола Руденко",["Василь Стус","Микола Руденко","В’ячеслав Чорновіл","Левко Лук’яненко"]],
+["У якому році сталася Чорнобильська катастрофа?","1986"],
+["У якому році ухвалено Декларацію про державний суверенітет України?","1990"],
+["У якому році проголошено незалежність України?","1991"],
+["У якому році ухвалено Конституцію незалежної України?","1996"],
+["У якому році запроваджено гривню?","1996"]
+],
+ukrainian:[
+["Обери правильно наголошене слово.","каталОг",["катАлог","каталОг"]],
+["Постав слово «друг» у кличний відмінок.","друже"],
+["Обери правильне написання.","будь ласка",["будь-ласка","будьласка","будь ласка"]],
+["Постав слово «Київ» у кличний відмінок.","Києве"],
+["Обери правильне написання.","пів яблука",["пів’яблука","пів-яблука","пів яблука"]],
+["Яка частина мови слово «веселий»?","прикметник",["іменник","прикметник","прислівник","дієслово"]],
+["Постав слово «ніч» в орудний відмінок однини.","ніччю"],
+["Обери правильний наголос.","фОльга",["фОльга","фольгА"]],
+["Обери правильне написання.","прекрасний",["прикрасний","прекрасний"]],
+["Постав слово «козак» у кличний відмінок.","козаче"],
+["Обери правильно наголошене слово.","чотирнАдцять",["чотИрнадцять","чотирнАдцять"]],
+["Яка частина мови слово «вчора»?","прислівник",["іменник","прислівник","займенник"]],
+["Постав слово «подорож» в орудний відмінок однини.","подорожжю"],
+["Обери правильне написання.","безмежний",["бесмежний","безмежний"]],
+["Обери правильно наголошене слово.","завдАння",["зАвдання","завдАння"]],
+["Постав слово «Львів» у кличний відмінок.","Львове"],
+["Обери правильний ступінь порівняння.","найкращий",["самий кращий","найбільш кращий","найкращий"]],
+["Постав числівник «п’ять» у давальний відмінок.","п’ятьом",null,["п’яти"]],
+["Обери правильне написання.","по-українськи",["поукраїнськи","по українськи","по-українськи"]],
+["Яка частина мови слово «зошит»?","іменник",["іменник","прикметник","числівник"]],
+["Постав слово «любов» в орудний відмінок однини.","любов’ю"],
+["Обери правильне словосполучення.","брати участь",["приймати участь","брати участь"]],
+["Обери правильний наголос.","одинАдцять",["одИнадцять","одинАдцять"]],
+["Постав слово «кравець» у кличний відмінок.","кравче"]
+]
+};
+
+const titles={
+math:"📐 Математичний адвент",
+history:"📜 Історичний адвент",
+ukrainian:"📚 Мовний адвент"
+};
+
+const icons=["🎁","⛄","🎄","🦌","🍪","🎅🏻","🔔","🧸"];
+const $=id=>document.getElementById(id);
+let subject="math";
+let currentDay=1;
+let selected="";
+let student="";
+let progress={};
+
+try{
+student=localStorage.getItem("adventStudent")||"";
+progress=JSON.parse(localStorage.getItem("adventProgress2026")||"{}");
+}catch(e){}
+
+$("student").value=student;
+
+function save(){
+try{
+localStorage.setItem("adventStudent",student);
+localStorage.setItem("adventProgress2026",JSON.stringify(progress));
+}catch(e){}
+}
+
+function kyivDate(){
+const parts=new Intl.DateTimeFormat("en-GB",{
+timeZone:"Europe/Kyiv",
+year:"numeric",month:"2-digit",day:"2-digit"
+}).formatToParts(new Date());
+
+const get=type=>Number(parts.find(p=>p.type===type).value);
+return {year:get("year"),month:get("month"),day:get("day")};
+}
+
+function availableDays(){
+const d=kyivDate();
+const code=d.year*10000+d.month*100+d.day;
+if(code<20261201)return 0;
+if(code>=20261224)return 24;
+return d.day;
+}
+
+function key(s,d){
+return JSON.stringify([student,s,d]);
+}
+
+function done(s,d){
+return !!progress[key(s,d)];
+}
+
+function normalize(v){
+return String(v).trim()
+.toLowerCase()
+.replace(/[’ʼ`]/g,"'")
+.replace(/,/g,".")
+.replace(/\s+/g," ");
+}
+
+function render(){
+$("subjectTitle").textContent=titles[subject];
+const count=availableDays();
+const d=kyivDate();
+$("today").textContent=
+"📅 Київ: "+d.day+"."+d.month+"."+d.year+
+" • Відкрито "+count+" із 24";
+
+const completed=Array.from({length:24},(_,i)=>i+1)
+.filter(i=>done(subject,i)).length;
+
+$("score").textContent="⭐ "+completed*10+" / 240 балів";
+$("progressText").textContent="Виконано "+completed+" із 24 завдань";
+$("bar").style.width=(completed/24*100)+"%";
+
+$("calendar").replaceChildren();
+
+for(let i=1;i<=24;i++){
+const b=document.createElement("button");
+const locked=i>count;
+b.className="day"+(locked?" locked":"")+
+(done(subject,i)?" done":"");
+b.disabled=locked;
+b.innerHTML='<span class="number">'+i+
+'</span><span class="emoji">'+
+(locked?"🔒":done(subject,i)?"⭐":icons[(i-1)%icons.length])+
+'</span>';
+b.setAttribute("aria-label","День "+i+
+(locked?" заблоковано":""));
+b.onclick=()=>openTask(i);
+$("calendar").appendChild(b);
+}
+}
+
+document.querySelectorAll(".subject").forEach(b=>{
+b.onclick=()=>{
+subject=b.dataset.subject;
+document.querySelectorAll(".subject").forEach(x=>x.classList.remove("active"));
+b.classList.add("active");
+render();
+};
+});
+
+$("student").onchange=()=>{
+student=$("student").value.trim();
+save();
+render();
+};
+
+function openTask(day){
+student=$("student").value.trim();
+if(!student){
+alert("Спочатку введи свій навчальний псевдонім!");
+$("student").focus();
+return;
+}
+if(day>availableDays())return;
+save();
+currentDay=day;
+selected="";
+const task=tasks[subject][day-1];
+$("taskTitle").textContent="🎁 День "+day;
+$("question").textContent=task[0];
+$("answers").replaceChildren();
+$("feedback").textContent=done(subject,day)?
+"⭐ Це завдання вже виконано!":"";
+$("check").disabled=done(subject,day);
+
+if(task[2]){
+task[2].forEach(option=>{
+const b=document.createElement("button");
+b.className="option";
+b.textContent=option;
+b.onclick=()=>{
+selected=option;
+document.querySelectorAll(".option").forEach(x=>x.classList.remove("selected"));
+b.classList.add("selected");
+};
+$("answers").appendChild(b);
+});
+}else{
+const input=document.createElement("input");
+input.id="answerInput";
+input.placeholder="Введи відповідь";
+input.autocomplete="off";
+$("answers").appendChild(input);
+}
+$("taskDialog").showModal();
+}
+
+$("closeDialog").onclick=()=>$("taskDialog").close();
+
+$("check").onclick=()=>{
+if(currentDay>availableDays()||done(subject,currentDay))return;
+
+const task=tasks[subject][currentDay-1];
+const answer=$("answerInput")?
+$("answerInput").value:selected;
+
+if(!answer.trim()){
+$("feedback").textContent="Спочатку введи або обери відповідь.";
+return;
+}
+
+const accepted=[task[1],...(task[3]||[])];
+
+if(accepted.some(v=>normalize(v)===normalize(answer))){
+progress[key(subject,currentDay)]={
+student:student,
+subject:subject,
+day:currentDay,
+points:10,
+date:new Date().toISOString(),
+sent:false
+};
+save();
+$("feedback").textContent="🎉 Правильно! Ти отримуєш 10 балів!";
+$("check").disabled=true;
+render();
+syncResults();
+}else{
+$("feedback").textContent="❄️ Поки неправильно. Спробуй ще раз!";
+}
+};
+
+async function syncResults(){
+if(!API_URL){
+$("syncStatus").textContent=
+"Результати збережено на пристрої. Таблицю викладача ще не підключено.";
+return;
+}
+
+const pending=Object.values(progress)
+.filter(p=>p.student===student&&!p.sent);
+
+if(!pending.length){
+$("syncStatus").textContent="Немає нових результатів для надсилання.";
+return;
+}
+
+$("syncStatus").textContent="Надсилаємо результати...";
+
+try{
+await fetch(API_URL,{
+method:"POST",
+mode:"no-cors",
+headers:{"Content-Type":"text/plain"},
+body:JSON.stringify({results:pending})
+});
+
+$("syncStatus").textContent=
+"Запит надіслано. Отримання перевіряє викладач.";
+// Повторне надсилання дозволено.
+// Сервер усуває дублікати.
+}catch(e){
+$("syncStatus").textContent=
+"Не вдалося надіслати. Спробуй ще раз.";
+}
+}
+
+$("sync").onclick=syncResults;
+
+for(let i=0;i<24;i++){
+const s=document.createElement("span");
+s.className="snow";
+s.textContent="❄";
+s.style.left=Math.random()*100+"vw";
+s.style.fontSize=10+Math.random()*15+"px";
+s.style.animationDuration=7+Math.random()*12+"s";
+s.style.animationDelay=-Math.random()*15+"s";
+document.body.appendChild(s);
+}
+
+render();
+setInterval(render,15000);
+</script>
+</body>
+</html>
