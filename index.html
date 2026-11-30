@@ -520,5 +520,414 @@ document.body.appendChild(s);
 render();
 setInterval(render,15000);
 </script>
+  
+<style>
+:root{
+ --cream:#fff8e9;
+ --red:#b72c42;
+ --gold:#eab64d;
+ --wood:#78452e;
+ --green:#245c47;
+}
+body{
+ background:
+ radial-gradient(ellipse at 50% 20%,#fff4ddaa,transparent 65%),
+ linear-gradient(160deg,#94b6ed,#d9dcfa 55%,#fff);
+ color:#392c35;
+ font-family:"Trebuchet MS",Arial,sans-serif;
+}
+header{
+ position:relative;
+ max-width:900px;
+ margin:35px auto 10px;
+ padding:25px 15px 20px;
+}
+.brand{
+ color:#694732;
+ letter-spacing:4px;
+ font-size:15px;
+ font-weight:900;
+}
+h1{
+ background:repeating-linear-gradient(
+  0deg,#75432c 0px,#925934 15px,#78432b 30px
+ );
+ border:4px solid #a36942;
+ border-top:9px solid white;
+ border-radius:20px;
+ padding:20px 12px;
+ color:#fff9ed;
+ text-shadow:0 3px 2px #4c241e;
+ box-shadow:0 8px 18px #42335333;
+ font-size:clamp(25px,5vw,45px);
+}
+.subtitle{
+ color:#483b48;
+ font-weight:bold;
+ line-height:1.6;
+}
+.characters{
+ display:none;
+}
+.winter-scene{
+ width:100%;
+ max-width:650px;
+ margin:10px auto;
+ display:block;
+ filter:drop-shadow(0 5px 8px #48406422);
+}
+.garland{
+ position:relative;
+ display:flex;
+ justify-content:space-around;
+ border-top:3px solid #684631;
+ height:28px;
+ margin:0 5px 20px;
+ border-radius:50%;
+}
+.garland span{
+ display:block;
+ width:12px;
+ height:19px;
+ border-radius:50%;
+ background:#ffdf83;
+ box-shadow:0 0 15px 6px #ffcd6c;
+ animation:twinkle 2s infinite alternate;
+}
+.garland span:nth-child(even){
+ animation-delay:1s;
+}
+@keyframes twinkle{
+ from{opacity:.55}
+ to{opacity:1}
+}
+main{
+ max-width:900px;
+ padding:15px;
+}
+.panel{
+ background:#fffaf0f2;
+ border:3px solid white;
+ border-radius:26px;
+ box-shadow:0 8px 25px #53639125;
+ padding:22px 15px;
+}
+input,select{
+ border:2px solid #dcc9b0;
+ color:#47342c;
+ background:#fff;
+ border-radius:16px;
+}
+input:focus{
+ outline:3px solid #eac56377;
+}
+.subject{
+ background:#fffcf4;
+ color:#623e29;
+ border:2px solid #e6d4ba;
+ border-radius:18px;
+ box-shadow:0 5px 0 #b8a58d55;
+ padding:16px 8px;
+}
+.subject.active{
+ background:linear-gradient(145deg,#ffe6a2,#f2bd50);
+ border-color:#ce942f;
+ color:#633c16;
+}
+.calendar{
+ gap:16px 10px;
+ padding:20px 4px;
+}
+.day{
+ position:relative;
+ overflow:visible;
+ aspect-ratio:1/1.05;
+ border-radius:9px;
+ border:2px solid #ffffff99;
+ color:white;
+ box-shadow:0 6px 0 #71463e44;
+ background:
+ linear-gradient(90deg,transparent 43%,#f7d57a 43% 56%,transparent 56%),
+ linear-gradient(0deg,transparent 60%,#f7d57a 60% 71%,transparent 71%),
+ linear-gradient(145deg,#e85a67,#a21d36)!important;
+}
+.day:nth-child(3n+2){
+ background:
+ linear-gradient(90deg,transparent 43%,#f7d57a 43% 56%,transparent 56%),
+ linear-gradient(0deg,transparent 60%,#f7d57a 60% 71%,transparent 71%),
+ linear-gradient(145deg,#549c76,#235b43)!important;
+}
+.day:nth-child(3n){
+ background:
+ linear-gradient(90deg,transparent 43%,#fff5d5 43% 56%,transparent 56%),
+ linear-gradient(0deg,transparent 60%,#fff5d5 60% 71%,transparent 71%),
+ linear-gradient(145deg,#edc46f,#bd8730)!important;
+}
+.day:before,.day:after{
+ content:"";
+ position:absolute;
+ top:-12px;
+ width:24%;
+ height:12px;
+ border:3px solid #ecc462;
+ background:#fff2b377;
+}
+.day:before{
+ left:24%;
+ border-radius:70% 70% 10% 70%;
+ transform:rotate(15deg);
+}
+.day:after{
+ right:24%;
+ border-radius:70% 70% 70% 10%;
+ transform:rotate(-15deg);
+}
+.day .number{
+ position:relative;
+ background:#fff8e9;
+ color:#6b392a;
+ font-size:clamp(18px,5vw,27px);
+ width:38px;
+ height:38px;
+ display:grid;
+ place-items:center;
+ border-radius:50%;
+ box-shadow:0 3px 5px #0002;
+}
+.day .emoji{
+ font-size:23px;
+ margin:3px;
+ filter:drop-shadow(0 2px 2px #0003);
+}
+.day.locked{
+ opacity:.7;
+ filter:saturate(.6);
+}
+.day.done{
+ outline:3px solid #e8bf48;
+ filter:none;
+ opacity:1;
+}
+.day:not(:disabled):hover{
+ transform:translateY(-5px) rotate(-2deg);
+}
+.progress{
+ background:#e9dfd0;
+ height:14px;
+}
+#bar{
+ background:linear-gradient(90deg,#dc9b35,#ffe083);
+}
+#score{
+ color:#956020;
+}
+.primary{
+ background:linear-gradient(145deg,#b92c42,#8c1930);
+ border:2px solid #f0c46c;
+ border-radius:16px;
+ color:#fff;
+ box-shadow:0 4px 0 #7f273c44;
+}
+dialog{
+ background:#fffaf0;
+ border:4px solid white;
+ border-top:12px solid #b52e42;
+ border-radius:25px;
+ color:#48352d;
+ box-shadow:0 20px 80px #302c4255;
+}
+dialog[open]{
+ animation:giftOpen .35s ease-out;
+}
+@keyframes giftOpen{
+ from{opacity:0;transform:scale(.85)}
+ to{opacity:1;transform:scale(1)}
+}
+dialog::backdrop{
+ background:#263b6699;
+ backdrop-filter:blur(4px);
+}
+.option{
+ background:#f5ebd9;
+ border:2px solid #e1d1b4;
+ color:#59412c;
+}
+.option.selected{
+ background:#f9da8e;
+ border-color:#ce972e;
+}
+#feedback{
+ color:#246346;
+}
+.snow{
+ color:white;
+ opacity:.7;
+ z-index:0;
+}
+header,main,footer{
+ position:relative;
+ z-index:1;
+}
+footer{
+ color:#6d4d38;
+ font-weight:bold;
+}
+.confetti{
+ position:fixed;
+ top:-20px;
+ z-index:9999;
+ pointer-events:none;
+ font-size:25px;
+ animation:fall 2s linear forwards;
+}
+@media(max-width:450px){
+ .calendar{gap:16px 7px}
+ .day{padding:5px}
+ .day .number{width:30px;height:30px}
+ .day .emoji{font-size:19px}
+ .subject{font-size:13px;min-width:85px}
+ .panel{padding:18px 10px}
+}
+@media(prefers-reduced-motion:reduce){
+ .garland span,.confetti,dialog[open]{
+  animation:none;
+ }
+ .confetti{display:none}
+}
+</style>
+
+<script>
+const winterHeader=document.querySelector("header");
+
+const garland=document.createElement("div");
+garland.className="garland";
+garland.setAttribute("aria-hidden","true");
+garland.innerHTML="<span></span>".repeat(14);
+winterHeader.prepend(garland);
+
+const scene=document.createElement("div");
+scene.innerHTML=`
+<svg class="winter-scene"
+viewBox="0 0 600 230"
+xmlns="http://www.w3.org/2000/svg"
+role="img"
+aria-label="Різдвяні котик та хом'ячок у зимовому містечку">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1">
+ <stop stop-color="#98b9ec"/>
+ <stop offset="1" stop-color="#f8e6e2"/>
+ </linearGradient>
+</defs>
+<rect width="600" height="230" rx="28" fill="url(#sky)"/>
+<circle cx="310" cy="48" r="32" fill="#fff3cd"/>
+<g fill="#fff" opacity=".8">
+ <circle cx="70" cy="30" r="4"/>
+ <circle cx="180" cy="50" r="3"/>
+ <circle cx="420" cy="32" r="4"/>
+ <circle cx="540" cy="60" r="3"/>
+</g>
+<g fill="#416d68">
+ <path d="M25 165L70 48L115 165Z"/>
+ <path d="M455 165L510 38L565 165Z"/>
+ <path d="M95 170L135 75L175 170Z"/>
+</g>
+<g fill="#fff">
+ <path d="M55 90L70 48L85 90Z"/>
+ <path d="M490 85L510 38L530 85Z"/>
+ <path d="M120 115L135 75L150 115Z"/>
+</g>
+<rect x="244" y="106" width="116" height="100"
+ rx="5" fill="#a96c42"/>
+<path d="M224 110L302 55L380 110Z"
+ fill="#fffaf4" stroke="#925438" stroke-width="5"/>
+<rect x="264" y="127" width="28" height="34"
+ rx="4" fill="#ffdd81"/>
+<rect x="311" y="127" width="28" height="34"
+ rx="4" fill="#ffdd81"/>
+<rect x="293" y="166" width="26" height="42" fill="#70422e"/>
+<ellipse cx="300" cy="209" rx="305" ry="28" fill="#fff"/>
+<!-- Котик -->
+<g transform="translate(82 70)">
+ <ellipse cx="92" cy="117" rx="57" ry="39" fill="#aaa6a8"/>
+ <path d="M41 59L35 8L78 34M110 32L151 8L145 66"
+ fill="#a9a4a8" stroke="#817e87" stroke-width="3"/>
+ <ellipse cx="92" cy="65" rx="63" ry="52" fill="#ccc9cb"/>
+ <ellipse cx="92" cy="85" rx="38" ry="29" fill="#fff4e9"/>
+ <path d="M54 68Q66 55 78 68M106 68Q118 55 130 68"
+ fill="none" stroke="#433939" stroke-width="5" stroke-linecap="round"/>
+ <path d="M85 79L99 79L92 87Z" fill="#e996a0"/>
+ <path d="M92 87Q83 98 77 91M92 87Q101 98 107 91"
+ fill="none" stroke="#65413a" stroke-width="2"/>
+ <path d="M32 37Q48 -8 91 -12Q140 -7 148 37Z"
+ fill="#b92b43"/>
+ <rect x="25" y="30" width="130" height="21"
+ rx="10" fill="#fff"/>
+ <circle cx="143" cy="3" r="16" fill="#fff"/>
+ <rect x="39" y="107" width="108" height="22"
+ rx="10" fill="#bf2e42"/>
+ <path d="M106 120L129 120L131 159L106 159Z"
+ fill="#bf2e42"/>
+ <path d="M44 118H141M112 139H129"
+ stroke="#fff4dc" stroke-width="3" stroke-dasharray="6 5"/>
+</g>
+<!-- Хом'ячок -->
+<g transform="translate(377 91)">
+ <circle cx="25" cy="32" r="21" fill="#d6a06b"/>
+ <circle cx="113" cy="32" r="21" fill="#d6a06b"/>
+ <ellipse cx="69" cy="100" rx="55" ry="42" fill="#d39a61"/>
+ <ellipse cx="69" cy="65" rx="59" ry="48" fill="#edbe83"/>
+ <ellipse cx="69" cy="83" rx="35" ry="25" fill="#fff1d8"/>
+ <circle cx="45" cy="58" r="8" fill="#392f30"/>
+ <circle cx="93" cy="58" r="8" fill="#392f30"/>
+ <circle cx="47" cy="55" r="3" fill="white"/>
+ <circle cx="95" cy="55" r="3" fill="white"/>
+ <path d="M63 77L75 77L69 83Z" fill="#df8891"/>
+ <path d="M12 43Q18 -8 69 -8Q119 -8 126 43"
+ fill="none" stroke="#b72940" stroke-width="10"/>
+ <rect x="7" y="37" width="20" height="40" rx="10" fill="#bd3047"/>
+ <rect x="111" y="37" width="20" height="40" rx="10" fill="#bd3047"/>
+ <rect x="22" y="105" width="94" height="20" rx="9" fill="#b92c42"/>
+</g>
+<!-- Подарунки -->
+<g>
+ <rect x="25" y="183" width="55" height="37" rx="5" fill="#b82b42"/>
+ <path d="M52 183V220M25 194H80" stroke="#f8ce68" stroke-width="9"/>
+ <rect x="317" y="183" width="55" height="37" rx="5" fill="#dcae49"/>
+ <path d="M344 183V220M317 195H372" stroke="#fff2d6" stroke-width="8"/>
+</g>
+</svg>`;
+winterHeader.querySelector("h1").after(scene);
+
+// Наголоси: враховуємо великі літери.
+const originalNormalize=normalize;
+normalize=function(value){
+ const task=tasks[subject]?.[currentDay-1];
+ if(subject==="ukrainian" &&
+ task && task[0].includes("наголос")){
+  return String(value).trim();
+ }
+ return originalNormalize(value);
+};
+
+// Святкові конфеті за правильну відповідь.
+const feedbackObserver=new MutationObserver(()=>{
+ const feedback=document.getElementById("feedback");
+ if(!feedback.textContent.startsWith("🎉"))return;
+ for(let i=0;i<24;i++){
+  const item=document.createElement("span");
+  item.className="confetti";
+  item.textContent=["⭐","✨","🎊","❄️"][i%4];
+  item.style.left=Math.random()*100+"vw";
+  item.style.animationDelay=Math.random()*.4+"s";
+  document.body.appendChild(item);
+  setTimeout(()=>item.remove(),2700);
+ }
+});
+feedbackObserver.observe(
+ document.getElementById("feedback"),
+ {childList:true,subtree:true,characterData:true}
+);
+</script>
+
 </body>
 </html>
