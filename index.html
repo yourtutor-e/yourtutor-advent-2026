@@ -619,12 +619,12 @@ render=function(){
  gift.onclick=openChristmasReward;$('calendar').append(gift);
 };
 const rewardGroups=[
- {id:'gold',name:'Золоте колесо',icon:'🥇',rule:'23–24 дні вчасно',colors:['#a76b14','#e6b851','#ffd991','#b97c22','#f7c95f'],prizes:['Подарунок з EVA','Подарунок з ROZETKA','Подарунок з Аврори','Таємний сертифікат номіналом 300 грн','Таємний різдвяний подарунок']},
- {id:'silver',name:'Срібне колесо',icon:'🥈',rule:'19–22 дні вчасно',colors:['#8191a7','#d6e0e9','#acb9c9','#f2f5f8','#a1b0c2'],prizes:['Одне безоплатне групове заняття','Безоплатна консультація щодо вступу та індивідуальний підбір університетів','Два безоплатні групові заняття','Один безоплатний індивідуальний урок за темою на вибір','Персональний пробний НМТ із детальним розбором помилок']},
- {id:'bronze',name:'Бронзове колесо',icon:'🥉',rule:'5–18 днів вчасно',colors:['#b76b3a','#f0ba89','#d38d5a'],prizes:['Знижка 50% на одне індивідуальне заняття','Знижка 10% на всі заняття протягом одного навчального місяця','Безоплатна 30-хвилинна консультація']}
+ {id:'gold',name:'Золоте колесо',icon:'🥇',rule:'21–22 дні вчасно',colors:['#a76b14','#e6b851','#ffd991','#b97c22','#f7c95f'],prizes:['Подарунок з EVA','Подарунок з ROZETKA','Подарунок з Аврори','Таємний сертифікат номіналом 300 грн','Таємний різдвяний подарунок']},
+ {id:'silver',name:'Срібне колесо',icon:'🥈',rule:'17–20 днів вчасно',colors:['#8191a7','#d6e0e9','#acb9c9','#f2f5f8','#a1b0c2'],prizes:['Одне безоплатне групове заняття','Безоплатна консультація щодо вступу та індивідуальний підбір університетів','Два безоплатні групові заняття','Один безоплатний індивідуальний урок за темою на вибір','Персональний пробний НМТ із детальним розбором помилок']},
+ {id:'bronze',name:'Бронзове колесо',icon:'🥉',rule:'5–16 днів вчасно',colors:['#b76b3a','#f0ba89','#d38d5a'],prizes:['Знижка 50% на одне індивідуальне заняття','Знижка 10% на всі заняття протягом одного навчального місяця','Безоплатна 30-хвилинна консультація']}
 ];
 const giftD=document.createElement('dialog');giftD.id='giftDialog';
-giftD.innerHTML='<header class="reward-header"><span>🎁</span><h2>Різдвяні колеса фортуни</h2><p>25 грудня · Твоя винагорода за наполегливість</p></header><form id="rewardForm" class="reward-form"><label for="rewardName">Твій навчальний псевдонім</label><input id="rewardName" maxlength="60" required autocomplete="off"><label for="rewardCode">Особистий код від викладача</label><div class="reward-code-row"><input id="rewardCode" type="password" maxlength="20" required autocomplete="off" placeholder="Введи код"><button class="primary" id="rewardVerify" type="submit">Перевірити доступ</button></div><p class="reward-help">Усі три колеса доступні для перегляду. Код відкриває лише твою категорію. Якщо ти ще не отримав код, звернися до викладача.</p></form><p id="rewardStatus" role="status" aria-live="polite"></p><section id="rewardResult" hidden aria-live="polite"></section><div class="reward-grid" id="rewardGrid"></div><p class="reward-terms">Одна спроба • Гарантований виграш для допущених учнів.<br>Усі подарунки, купони та знижки доступні з 1 січня до 31 грудня 2027 року за попереднім узгодженням із викладачем.</p><button class="close" id="closeGift">Закрити</button>';
+giftD.innerHTML='<header class="reward-header"><span>🎁</span><h2>Різдвяні колеса фортуни</h2><p>25 грудня · Твоя винагорода за наполегливість</p><p>Через технічний збій враховуємо своєчасно виконані завдання за 1–22 грудня.</p></header><form id="rewardForm" class="reward-form"><label for="rewardName">Твій навчальний псевдонім</label><input id="rewardName" maxlength="60" required autocomplete="off"><button class="primary" id="rewardVerify" type="submit">Перевірити доступ</button><p class="reward-help">Усі три колеса доступні для перегляду. Відкриється лише твоя категорія. Використовуй той самий браузер, у якому виконував завдання.</p></form><p id="rewardStatus" role="status" aria-live="polite"></p><section id="rewardResult" hidden aria-live="polite"></section><div class="reward-grid" id="rewardGrid"></div><p class="reward-terms">Одна спроба • Гарантований виграш для допущених учнів.<br>Усі подарунки, купони та знижки доступні з 1 січня до 31 грудня 2027 року за попереднім узгодженням із викладачем.</p><button class="close" id="closeGift">Закрити</button>';
 document.body.append(giftD);
 let rewardAuth=null,rewardBusy=false;
 const wheelCards={};
@@ -648,18 +648,19 @@ function rewardReset(){
 }
 function openChristmasReward(){
  if(kyiv()<'2026-12-25')return;
- if(!rewardBusy){rewardReset();$('rewardName').value=$('student').value.trim();$('rewardCode').value='';}
+ if(!rewardBusy){rewardReset();$('rewardName').value=$('student').value.trim();}
  giftD.showModal();
+ if(!rewardBusy&&$('rewardName').value)checkRewardAccess();
 }
 $('closeGift').onclick=()=>{if(!rewardBusy)giftD.close()};
 giftD.addEventListener('cancel',e=>{if(rewardBusy)e.preventDefault()});
-giftD.addEventListener('close',()=>{if(!rewardBusy){$('rewardCode').value='';rewardReset()}});
+giftD.addEventListener('close',()=>{if(!rewardBusy)rewardReset()});
 function setRewardBusy(value){
- rewardBusy=value;$('rewardVerify').disabled=value;$('rewardCode').disabled=value;$('rewardName').disabled=value;$('closeGift').disabled=value;
+ rewardBusy=value;$('rewardVerify').disabled=value;$('rewardName').disabled=value;$('closeGift').disabled=value;
  for(const g of rewardGroups)wheelCards[g.id].button.disabled=value||!rewardAuth||rewardAuth.tier!==g.id||rewardAuth.spun;
 }
-async function rewardRequest(action,student,code){
- const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,student,code}),cache:'no-store'});
+async function rewardRequest(action,student,proof){
+ const res=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({action,student,proof}),cache:'no-store'});
  if(!res.ok)throw Error('network');const result=await res.json();if(typeof result.ok!=='boolean')throw Error('version');return result;
 }
 function showRewardResult(data){
@@ -672,7 +673,7 @@ function showRewardResult(data){
 function applyReward(data,animate=false){
  rewardAuth={...rewardAuth,...data};
  const g=rewardGroups.find(x=>x.id===data.tier);
- $('rewardStatus').textContent=data.days+' із 24 днів вчасно. '+(g?'Твоя категорія: '+g.name+'.':'Недостатньо активних днів для розіграшу.');
+ $('rewardStatus').textContent=(Number.isInteger(data.days)?data.days+' із 22 днів вчасно. ':'')+(g?'Твоя категорія: '+g.name+'.':'Недостатньо активних днів для розіграшу.');
  if(!g)return;
  const x=wheelCards[g.id];x.card.classList.add('unlocked');
  x.button.textContent=data.spun?'✓ Подарунок уже визначено':'🎁 Крутити колесо';
@@ -681,21 +682,23 @@ function applyReward(data,animate=false){
   if(!animate)showRewardResult(data);
  }
 }
-$('rewardForm').onsubmit=async e=>{
- e.preventDefault();if(rewardBusy)return;rewardReset();
- const name=$('rewardName').value.trim(),code=$('rewardCode').value.trim().toUpperCase();
- if(!name||!/^[A-F0-9]{20}$/.test(code)){$('rewardStatus').textContent='Перевір псевдонім і 20-символьний код.';return}
+$('rewardForm').onsubmit=e=>{e.preventDefault();checkRewardAccess()};
+async function checkRewardAccess(){
+ if(rewardBusy)return;rewardReset();
+ const name=$('rewardName').value.trim();
+ if(!name){$('rewardStatus').textContent='Введи свій звичний псевдонім.';return}
+ const proof=Object.values(progress).filter(p=>p&&p.student===name&&Number.isInteger(p.day)&&p.day>=1&&p.day<=22).map(p=>[p.subject,p.day]).slice(0,72);
  setRewardBusy(true);$('rewardStatus').textContent='Перевіряємо активність...';
- try{const data=await rewardRequest('christmasStatus',name,code);if(!data.ok){$('rewardStatus').textContent=data.error;return}rewardAuth={name,code};applyReward(data)}
+ try{const data=await rewardRequest('christmasStatus',name,proof);if(!data.ok){$('rewardStatus').textContent=data.error;return}rewardAuth={name,proof};applyReward(data)}
  catch(e){$('rewardStatus').textContent='Не вдалося перевірити доступ. Спробуй пізніше або звернися до викладача.'}
  finally{setRewardBusy(false)}
 };
-$('rewardName').oninput=$('rewardCode').oninput=()=>{if(!rewardBusy)rewardReset()};
+$('rewardName').oninput=()=>{if(!rewardBusy)rewardReset()};
 async function spinReward(g){
  if(rewardBusy||!rewardAuth||rewardAuth.tier!==g.id||rewardAuth.spun)return;
  setRewardBusy(true);$('rewardStatus').textContent='Визначаємо твій подарунок...';
  try{
-  const data=await rewardRequest('christmasSpin',rewardAuth.name,rewardAuth.code);
+  const data=await rewardRequest('christmasSpin',rewardAuth.name,rewardAuth.proof);
   if(!data.ok){$('rewardStatus').textContent=data.error;return}
   if(!data.spun){applyReward(data);return;}
   applyReward(data,true);
